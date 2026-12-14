@@ -3,133 +3,176 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hostel Expense Splitter</title>
+<title>Expense Splitter</title>
 <style>
   :root {
-    --bg: #eef0e9;
-    --surface: #ffffff;
-    --ink: #1c2620;
-    --muted: #59655d;
-    --line: #cdd3c8;
-    --accent: #3a49b8;
-    --accent-ink: #ffffff;
-    --owed: #1f7a46;
-    --owes: #b3261e;
+    --bg: #eef0e9; --surface: #ffffff; --ink: #1c2620; --muted: #59655d; --line: #cdd3c8;
+    --accent: #3a49b8; --accent-ink: #ffffff; --owed: #1f7a46; --owes: #b3261e; --tint: #eceefb;
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #121712;
-      --surface: #1a221b;
-      --ink: #e8efe9;
-      --muted: #9aa89d;
-      --line: #2f3b31;
-      --accent: #8d99ff;
-      --accent-ink: #11142e;
-      --owed: #6fd39b;
-      --owes: #ff8c84;
+      --bg: #121712; --surface: #1a221b; --ink: #e8efe9; --muted: #9aa89d; --line: #2f3b31;
+      --accent: #8d99ff; --accent-ink: #11142e; --owed: #6fd39b; --owes: #ff8c84; --tint: #232a4a;
     }
   }
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
   body { margin: 0; background: var(--bg); color: var(--ink);
          font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  .wrap { max-width: 960px; margin: 0 auto; padding: 36px 18px 60px; }
+  .wrap { max-width: 1000px; margin: 0 auto; padding: 36px 18px 60px; }
   h1 { font: 600 clamp(1.9rem, 5vw, 2.8rem)/1.1 Georgia, "Times New Roman", serif; margin: 0 0 6px; }
-  .sub { color: var(--muted); margin: 0 0 28px; }
-  .grid { display: grid; gap: 18px; grid-template-columns: 1fr 1.2fr; align-items: start; }
-  @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
-  section { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 20px; }
-  section + section { margin-top: 18px; }
+  .sub { color: var(--muted); margin: 0 0 26px; }
+  .grid { display: grid; gap: 18px; grid-template-columns: 1.25fr 1fr; align-items: start; }
+  @media (max-width: 780px) { .grid { grid-template-columns: 1fr; } }
   .col { display: flex; flex-direction: column; gap: 18px; }
-  .col section + section { margin-top: 0; }
+  section { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 20px; }
   h2 { font: 600 1.1rem/1.3 Georgia, serif; margin: 0 0 14px; }
   label { display: block; font-weight: 600; font-size: .92rem; margin: 14px 0 6px; }
-  label:first-child { margin-top: 0; }
   input[type="text"], input[type="number"], select {
     width: 100%; font: inherit; color: inherit; background: transparent;
-    border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px;
+    border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px;
   }
-  fieldset { border: 1px solid var(--line); border-radius: 8px; margin: 14px 0 0; padding: 10px 12px; }
+  fieldset { border: 1px solid var(--line); border-radius: 8px; margin: 16px 0 0; padding: 10px 12px 12px; }
   legend { font-weight: 600; font-size: .92rem; padding: 0 6px; }
-  .chk { display: flex; gap: 8px; align-items: center; font-weight: 400; margin: 6px 0; }
+  .mode { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; margin: 8px 0 0; padding: 10px;
+          border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
+  .mode:has(input:checked) { border-color: var(--accent); background: var(--tint); }
+  .mode input { margin-top: 5px; }
+  .mode small { color: var(--muted); }
+  .chk { display: inline-flex; gap: 6px; align-items: center; font-weight: 400; margin: 4px 14px 4px 0; }
+  .row2 { display: grid; grid-template-columns: 1fr 120px auto; gap: 8px; margin-top: 8px; align-items: center; }
+  .item { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 4px; }
+  .mx { display: grid; grid-template-columns: 1fr 150px 100px; gap: 8px; margin-top: 8px; align-items: center; }
   button, .pay {
     font: 600 .95rem/1 inherit; background: var(--accent); color: var(--accent-ink);
     border: 0; border-radius: 999px; padding: 12px 22px; cursor: pointer; text-decoration: none; display: inline-block;
   }
-  button { margin-top: 16px; }
+  button.ghost { background: transparent; color: var(--accent); border: 1px solid var(--line); padding: 9px 14px; font-size: .85rem; }
+  button.add { margin-top: 10px; }
+  #submit { margin-top: 18px; }
   button:disabled { opacity: .55; cursor: progress; }
   :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
   #status { min-height: 1.4em; margin: 12px 0 0; color: var(--muted); }
   #status.error { color: var(--owes); }
+  #derived { color: var(--muted); font-size: .92rem; margin: 10px 0 0; }
   ul { list-style: none; margin: 0; padding: 0; }
-  li { display: flex; justify-content: space-between; align-items: center; gap: 12px;
-       padding: 10px 0; border-top: 1px solid var(--line); }
+  li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
   li:first-child { border-top: 0; padding-top: 0; }
   .amt { font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
   .owed { color: var(--owed); } .owes { color: var(--owes); }
   .meta { color: var(--muted); font-size: .88rem; }
   .empty { color: var(--muted); margin: 0; }
-  .pay { padding: 8px 14px; font-size: .85rem; margin-top: 0; }
+  .pay { padding: 8px 14px; font-size: .85rem; }
+  .note { color: var(--muted); margin: 0; }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1 id="title">Hostel Expense Splitter</h1>
-  <p class="sub">Add what you paid, and see who should pay whom.</p>
+  <h1 id="title">Expense Splitter</h1>
+  <p class="sub">Log what the group spent, and see who owes whom.</p>
 
-  <div class="grid">
-    <section>
-      <h2>Add an expense</h2>
-      <form id="form">
-        <label for="desc">What was it for?</label>
-        <input id="desc" type="text" maxlength="100" placeholder="for example, Maggi and chai">
+  <section id="create" hidden>
+    <h2>Start a group</h2>
+    <form id="createForm">
+      <label for="gname">Group name</label>
+      <input id="gname" type="text" maxlength="60" placeholder="for example, Room 204 or Weekend trip">
+      <button id="gcreate" class="add" type="submit">Create group</button>
+      <p id="gstatus" class="meta" role="status"></p>
+    </form>
+  </section>
 
-        <label for="amount">Amount in rupees</label>
-        <input id="amount" type="number" min="0.01" step="0.01" inputmode="decimal">
-
-        <label for="payer">Paid by</label>
-        <select id="payer"></select>
-
-        <fieldset>
-          <legend>Split between</legend>
-          <div id="splits"></div>
-        </fieldset>
-
-        <button id="add" type="submit">Add expense</button>
-        <p id="status" role="status" aria-live="polite"></p>
-      </form>
-    </section>
-
+  <div id="app" class="grid" hidden>
     <div class="col">
       <section>
-        <h2>Settle up</h2>
-        <ul id="settle"></ul>
+        <h2>Members</h2>
+        <ul id="memberList"></ul>
+        <form id="memberForm">
+          <div class="row2" style="grid-template-columns:1fr 1fr auto">
+            <input id="mname" type="text" maxlength="40" placeholder="Name" aria-label="Member name">
+            <input id="mupi" type="text" maxlength="60" placeholder="UPI id (optional)" aria-label="UPI id">
+            <button type="submit" class="ghost">Add</button>
+          </div>
+        </form>
       </section>
+
       <section>
-        <h2>Balances</h2>
-        <ul id="balances"></ul>
+        <h2>Add an expense</h2>
+        <p id="needMembers" class="note">Add at least two members to start logging expenses.</p>
+        <form id="expForm" hidden>
+          <label for="desc" style="margin-top:0">What was it for?</label>
+          <input id="desc" type="text" maxlength="100" placeholder="for example, Dinner at Dhaba">
+
+          <fieldset>
+            <legend>How should it be split?</legend>
+            <label class="mode"><input type="radio" name="mode" value="equal" checked>
+              <span><b>Equal split</b><br><small>Everyone you pick pays the same share.</small></span></label>
+            <label class="mode"><input type="radio" name="mode" value="per_person">
+              <span><b>Per person</b><br><small>Enter the bill items; each item is charged to whoever had it.</small></span></label>
+            <label class="mode"><input type="radio" name="mode" value="mixed">
+              <span><b>Mixed</b><br><small>Some people share the rest equally, others pay only their own amount.</small></span></label>
+          </fieldset>
+
+          <div id="totalWrap">
+            <label for="total">Total amount in rupees</label>
+            <input id="total" type="number" min="0.01" step="0.01" inputmode="decimal">
+          </div>
+
+          <div id="p-equal"><fieldset><legend>Split between</legend><div id="eqWho"></div></fieldset></div>
+
+          <div id="p-per" hidden>
+            <fieldset>
+              <legend>Bill items</legend>
+              <div id="items"></div>
+              <button type="button" class="ghost add" id="addItem">Add item</button>
+              <label for="extra">Extra charges (tax, delivery), optional</label>
+              <input id="extra" type="number" min="0" step="0.01" inputmode="decimal">
+            </fieldset>
+          </div>
+
+          <div id="p-mixed" hidden>
+            <fieldset><legend>Who pays how</legend><div id="mixedRows"></div></fieldset>
+          </div>
+
+          <p id="derived" aria-live="polite"></p>
+
+          <fieldset>
+            <legend>Who paid the bill</legend>
+            <div id="payers"></div>
+            <button type="button" class="ghost add" id="addPayer">Add another payer</button>
+          </fieldset>
+
+          <button id="submit" type="submit">Add expense</button>
+          <p id="status" role="status" aria-live="polite"></p>
+        </form>
       </section>
-      <section>
-        <h2>Recent expenses</h2>
-        <ul id="recent"></ul>
-      </section>
+    </div>
+
+    <div class="col">
+      <section><h2>Settle up</h2><ul id="settle"></ul></section>
+      <section><h2>Balances</h2><ul id="balances"></ul></section>
+      <section><h2>Recent expenses</h2><ul id="recent"></ul></section>
     </div>
   </div>
 </div>
 
 <script>
   const API = "";  // same origin; use "http://localhost:3000" if the backend runs elsewhere
-  const GROUP = new URLSearchParams(location.search).get("group") || "1";
+  const GROUP = new URLSearchParams(location.search).get("group");
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) =>
     ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const inr = (p) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" }).format(p / 100);
+  const toPaise = (v) => Math.round(Number(v) * 100);
+  const MODES = { equal: "Equal split", per_person: "Per person", mixed: "Mixed" };
 
-  let members = [];
+  let members = [], lastSig = "";
   const nameOf = (id) => (members.find((m) => m.id === id) || { name: "Unknown" }).name;
+  const mode = () => document.querySelector("input[name=mode]:checked").value;
+  const ids = (sel, root = document) => [...root.querySelectorAll(sel)].map((c) => Number(c.value));
 
-  function setStatus(msg, isError = false) {
-    $("status").textContent = msg;
-    $("status").className = isError ? "error" : "";
+  function setStatus(msg, isError = false, el = $("status")) {
+    el.textContent = msg;
+    el.className = isError ? "error" : "";
   }
 
   async function api(path, opts) {
@@ -140,88 +183,221 @@
     }
     return res.json();
   }
+  const post = (path, body) => api(path, {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
+  });
 
+  /* ---------- building the form ---------- */
+  const memberOptions = () => members.map((m) => `<option value="${m.id}">${esc(m.name)}</option>`).join("");
+  const chips = (cls, checked) => members.map((m) =>
+    `<label class="chk"><input type="checkbox" class="${cls}" value="${m.id}" ${checked ? "checked" : ""}> ${esc(m.name)}</label>`).join("");
+  const payerRow = () => `<div class="row2"><select class="p-who">${memberOptions()}</select>
+    <input class="p-amt" type="number" min="0.01" step="0.01" placeholder="Amount paid" aria-label="Amount paid">
+    <button type="button" class="ghost rm">Remove</button></div>`;
+  const itemRow = () => `<div class="item"><div class="row2">
+    <input class="i-name" type="text" maxlength="60" placeholder="Item, for example paneer roll" aria-label="Item name">
+    <input class="i-price" type="number" min="0.01" step="0.01" placeholder="Price" aria-label="Item price">
+    <button type="button" class="ghost rm">Remove</button></div>
+    <div>${chips("i-who", false)}</div></div>`;
+
+  function buildPanels() {
+    $("eqWho").innerHTML = chips("eq-who", true);
+    $("items").innerHTML = itemRow();
+    $("payers").innerHTML = payerRow();
+    $("mixedRows").innerHTML = members.map((m) => `<div class="mx" data-id="${m.id}">
+      <span>${esc(m.name)}</span>
+      <select class="mx-kind" aria-label="How ${esc(m.name)} pays">
+        <option value="equal">Shares equally</option><option value="own">Pays own amount</option></select>
+      <input class="mx-amt" type="number" min="0.01" step="0.01" placeholder="Amount" aria-label="${esc(m.name)}’s own amount" hidden></div>`).join("");
+    updateDerived();
+  }
+
+  function showMode() {
+    const m = mode();
+    $("p-equal").hidden = m !== "equal";
+    $("p-per").hidden = m !== "per_person";
+    $("p-mixed").hidden = m !== "mixed";
+    $("totalWrap").hidden = m === "per_person";
+    updateDerived();
+  }
+
+  const sumOf = (sel) => [...document.querySelectorAll(sel)].reduce((a, el) => a + (toPaise(el.value) || 0), 0);
+
+  function updateDerived() {
+    const m = mode(), box = $("derived");
+    if (m === "per_person") {
+      box.textContent = "Bill total: " + inr(sumOf(".i-price") + (toPaise($("extra").value) || 0));
+    } else if (m === "mixed") {
+      const pool = (toPaise($("total").value) || 0) - sumOf(".mx-amt:not([hidden])");
+      const n = [...document.querySelectorAll(".mx-kind")].filter((s) => s.value === "equal").length;
+      box.textContent = `Shared pool: ${inr(pool)}, split equally among ${n} ${n === 1 ? "person" : "people"}.`;
+    } else box.textContent = "";
+  }
+
+  /* ---------- reading the form ---------- */
+  function buildPayload() {
+    const m = mode(), description = $("desc").value.trim();
+    if (!description) throw new Error("Describe the expense.");
+    let total, details;
+
+    if (m === "equal") {
+      total = toPaise($("total").value);
+      const split_among = ids(".eq-who:checked");
+      if (!split_among.length) throw new Error("Choose who shares this expense.");
+      details = { split_among };
+    } else if (m === "per_person") {
+      const items = [...document.querySelectorAll("#items .item")].map((it) => ({
+        name: it.querySelector(".i-name").value.trim(),
+        amount_paise: toPaise(it.querySelector(".i-price").value),
+        consumers: ids(".i-who:checked", it),
+      }));
+      if (!items.length) throw new Error("Add at least one item.");
+      for (const it of items) {
+        if (!it.name || !(it.amount_paise > 0)) throw new Error("Every item needs a name and a price.");
+        if (!it.consumers.length) throw new Error(`Choose who had “${it.name}”.`);
+      }
+      const extra_paise = toPaise($("extra").value) || 0;
+      if (extra_paise < 0) throw new Error("Extra charges cannot be negative.");
+      total = items.reduce((a, it) => a + it.amount_paise, 0) + extra_paise;
+      details = { items, extra_paise };
+    } else {
+      total = toPaise($("total").value);
+      const rows = [...document.querySelectorAll("#mixedRows .mx")];
+      const individual = rows.filter((r) => r.querySelector(".mx-kind").value === "own").map((r) => ({
+        member_id: Number(r.dataset.id), amount_paise: toPaise(r.querySelector(".mx-amt").value) }));
+      if (individual.some((i) => !(i.amount_paise > 0))) throw new Error("Enter an amount for each person who pays their own.");
+      const equal_among = rows.filter((r) => r.querySelector(".mx-kind").value === "equal").map((r) => Number(r.dataset.id));
+      const pool = total - individual.reduce((a, i) => a + i.amount_paise, 0);
+      if (pool < 0) throw new Error("The individual amounts add up to more than the total.");
+      if (pool > 0 && !equal_among.length) throw new Error(`${inr(pool)} is left over, so at least one person must share equally.`);
+      details = { individual, equal_among };
+    }
+    if (!(total > 0)) throw new Error("Enter a total above zero.");
+
+    const payers = [...document.querySelectorAll("#payers .row2")].map((r) => ({
+      member_id: Number(r.querySelector(".p-who").value), paid_paise: toPaise(r.querySelector(".p-amt").value) }));
+    if (payers.length === 1 && !(payers[0].paid_paise > 0)) payers[0].paid_paise = total;
+    if (new Set(payers.map((p) => p.member_id)).size !== payers.length) throw new Error("Each payer can be listed only once.");
+    if (payers.some((p) => !(p.paid_paise > 0))) throw new Error("Enter how much each payer paid.");
+    const paid = payers.reduce((a, p) => a + p.paid_paise, 0);
+    if (paid !== total) throw new Error(`The payers paid ${inr(paid)}, but the total is ${inr(total)}.`);
+
+    return { description, mode: m, total_paise: total, payers, details };
+  }
+
+  /* ---------- showing results ---------- */
   function payLink(s) {
-    const to = members.find((m) => m.id === s.to);
+    const to = members.find((x) => x.id === s.to);
     if (!to || !to.upi) return "";
-    const url = "upi://pay?pa=" + encodeURIComponent(to.upi) +
-      "&pn=" + encodeURIComponent(to.name) +
-      "&am=" + (s.amount_paise / 100).toFixed(2) +
-      "&cu=INR&tn=" + encodeURIComponent("Hostel expenses");
+    const url = "upi://pay?pa=" + encodeURIComponent(to.upi) + "&pn=" + encodeURIComponent(to.name) +
+      "&am=" + (s.amount_paise / 100).toFixed(2) + "&cu=INR&tn=" + encodeURIComponent("Group expenses");
     return `<a class="pay" href="${esc(url)}">Pay with UPI</a>`;
   }
 
   function render(summary, expenses) {
     members = summary.members;
     $("title").textContent = summary.group.name;
+    $("memberList").innerHTML = members.length
+      ? members.map((m) => `<li><span>${esc(m.name)}</span><span class="meta">${m.upi ? esc(m.upi) : "no UPI id"}</span></li>`).join("")
+      : '<li class="empty">No members yet.</li>';
+    $("needMembers").hidden = members.length >= 2;
+    $("expForm").hidden = members.length < 2;
 
-    $("payer").innerHTML = members.map((m) => `<option value="${m.id}">${esc(m.name)}</option>`).join("");
-    if (!$("splits").children.length) {
-      $("splits").innerHTML = members.map((m) =>
-        `<label class="chk"><input type="checkbox" value="${m.id}" checked> ${esc(m.name)}</label>`).join("");
-    }
+    const sig = members.map((m) => m.id).join(",");
+    if (sig !== lastSig) { lastSig = sig; buildPanels(); }
 
     $("settle").innerHTML = summary.settlements.length
-      ? summary.settlements.map((s) => `<li>
-          <span>${esc(nameOf(s.from))} pays ${esc(nameOf(s.to))}<br><span class="amt">${inr(s.amount_paise)}</span></span>
-          ${payLink(s)}</li>`).join("")
+      ? summary.settlements.map((s) => `<li><span>${esc(nameOf(s.from))} pays ${esc(nameOf(s.to))}<br>
+          <span class="amt">${inr(s.amount_paise)}</span></span>${payLink(s)}</li>`).join("")
       : '<li class="empty">Everyone is settled up.</li>';
 
     $("balances").innerHTML = summary.balances.map((b) => {
       const cls = b.net_paise > 0 ? "owed" : b.net_paise < 0 ? "owes" : "";
-      const txt = b.net_paise > 0 ? "is owed " + inr(b.net_paise)
-                : b.net_paise < 0 ? "owes " + inr(-b.net_paise) : "is settled";
+      const txt = b.net_paise > 0 ? "is owed " + inr(b.net_paise) : b.net_paise < 0 ? "owes " + inr(-b.net_paise) : "is settled";
       return `<li><span>${esc(nameOf(b.member_id))}</span><span class="amt ${cls}">${txt}</span></li>`;
     }).join("");
 
     $("recent").innerHTML = expenses.length
-      ? expenses.slice(0, 8).map((x) => `<li>
-          <span>${esc(x.description)}<br><span class="meta">Paid by ${esc(nameOf(x.paid_by))}</span></span>
-          <span class="amt">${inr(x.amount_paise)}</span></li>`).join("")
-      : '<li class="empty">No expenses yet. Add the first one.</li>';
+      ? expenses.slice(0, 8).map((x) => `<li><span>${esc(x.description)}<br>
+          <span class="meta">${MODES[x.mode] || x.mode}, paid by ${x.payers.map((p) => esc(nameOf(p.member_id))).join(" and ")}</span></span>
+          <span class="amt">${inr(x.total_paise)}</span></li>`).join("")
+      : '<li class="empty">No expenses yet.</li>';
   }
 
   async function load() {
     try {
-      const [summary, ex] = await Promise.all([
-        api(`/api/groups/${GROUP}/summary`),
-        api(`/api/groups/${GROUP}/expenses`),
-      ]);
+      const [summary, ex] = await Promise.all([api(`/api/groups/${GROUP}/summary`), api(`/api/groups/${GROUP}/expenses`)]);
+      $("app").hidden = false;
       render(summary, ex.expenses);
     } catch (e) {
+      $("app").hidden = false;
       setStatus("Could not load the group. " + e.message, true);
     }
   }
 
-  $("form").addEventListener("submit", async (e) => {
+  /* ---------- events ---------- */
+  $("expForm").addEventListener("click", (e) => {
+    if (e.target.id === "addItem") $("items").insertAdjacentHTML("beforeend", itemRow());
+    if (e.target.id === "addPayer") $("payers").insertAdjacentHTML("beforeend", payerRow());
+    if (e.target.classList.contains("rm")) {
+      const row = e.target.closest(".item") || e.target.closest(".row2");
+      const list = row.parentElement;
+      if (list.id === "payers" && list.children.length === 1) return;
+      row.remove();
+    }
+    updateDerived();
+  });
+  $("expForm").addEventListener("input", (e) => {
+    if (e.target.name === "mode") showMode();
+    if (e.target.classList.contains("mx-kind")) {
+      const amt = e.target.parentElement.querySelector(".mx-amt");
+      amt.hidden = e.target.value !== "own";
+    }
+    updateDerived();
+  });
+
+  $("expForm").addEventListener("submit", async (e) => {
     e.preventDefault();
-    const description = $("desc").value.trim();
-    const amount_paise = Math.round(parseFloat($("amount").value) * 100);
-    const split_among = [...$("splits").querySelectorAll("input:checked")].map((c) => Number(c.value));
-
-    if (!description) return setStatus("Describe the expense.", true);
-    if (!Number.isInteger(amount_paise) || amount_paise <= 0) return setStatus("Enter an amount above zero.", true);
-    if (!split_among.length) return setStatus("Choose at least one person to split with.", true);
-
-    $("add").disabled = true;
+    $("submit").disabled = true;
     try {
-      await api(`/api/groups/${GROUP}/expenses`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ description, amount_paise, paid_by: Number($("payer").value), split_among }),
-      });
-      $("desc").value = "";
-      $("amount").value = "";
+      await post(`/api/groups/${GROUP}/expenses`, buildPayload());
+      $("desc").value = ""; $("total").value = ""; $("extra").value = "";
+      buildPanels();
       setStatus("Expense added.");
       await load();
     } catch (err) {
       setStatus(err.message, true);
     } finally {
-      $("add").disabled = false;
+      $("submit").disabled = false;
     }
   });
 
-  load();
+  $("memberForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const name = $("mname").value.trim();
+    if (!name) return;
+    try {
+      await post(`/api/groups/${GROUP}/members`, { name, upi: $("mupi").value.trim() });
+      $("mname").value = ""; $("mupi").value = "";
+      await load();
+    } catch (err) {
+      setStatus(err.message, true);
+    }
+  });
+
+  $("createForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const name = $("gname").value.trim();
+    if (!name) return setStatus("Give the group a name.", true, $("gstatus"));
+    try {
+      const { id } = await post("/api/groups", { name });
+      location.search = "?group=" + encodeURIComponent(id);
+    } catch (err) {
+      setStatus(err.message, true, $("gstatus"));
+    }
+  });
+
+  if (GROUP) { showMode(); load(); } else { $("create").hidden = false; }
 </script>
 </body>
 </html>

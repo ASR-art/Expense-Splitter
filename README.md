@@ -58,7 +58,7 @@ amounts or pay an individual sum
 # Tech Stack I'm using:
 - Backend: Flask
 - Frontend: HTML+CSS+JS
-- Database:
+- Database: SQLAlchemy
 
 
 

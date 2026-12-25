@@ -47,6 +47,13 @@ This mode will require additional information, namely
 all bills and a list of which items were brought by whom,
 and then bill the necessary amount to the required person
 
+
+# Tech Stack I'm using:
+- Backend: Flask
+- Frontend: HTML+CSS+JS
+- Database:
+
+
 MODE:MIXED 
 In case in a group, a few members decided to share the 
 expenses for something together while others decided to
